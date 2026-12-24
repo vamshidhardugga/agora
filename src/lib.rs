@@ -59,6 +59,11 @@ pub fn router(pool: PgPool) -> Router {
         .with_state(Store::new(pool))
 }
 
+/// Connects to the database, migrates it, and serves requests until the process is told to stop.
+///
+/// # Errors
+///
+/// Fails if the database cannot be reached or migrated, or if the port is not available.
 pub async fn run(config: Config) -> Result<()> {
     let options = PgConnectOptions::new()
         .host(&config.postgres_host)

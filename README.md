@@ -2,6 +2,8 @@
 
 A questions and answers web service, built with axum, tokio, serde, sqlx and Postgres.
 
+[![Continuous Integration](https://github.com/vamshidhardugga/agora/actions/workflows/ci.yml/badge.svg)](https://github.com/vamshidhardugga/agora/actions/workflows/ci.yml)
+
 ## Run
 
 The service runs in Docker and takes all its settings from environment variables. It does not start if one is missing or empty.
