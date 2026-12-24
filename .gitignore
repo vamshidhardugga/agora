@@ -1,0 +1,14 @@
+# Build Output
+target
+
+# Environment Variables
+.env*
+!.env.example
+
+# Keys and Certificates
+*.key
+*.pem
+
+# OS Files
+.DS_Store
+Thumbs.db

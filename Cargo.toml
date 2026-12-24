@@ -1,0 +1,25 @@
+[package]
+name = "agora"
+version = "0.0.1"
+edition = "2024"
+repository = "https://github.com/vamshidhardugga/agora"
+license-file = "LICENSE.md"
+
+[[bin]]
+name = "agora"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3
+overflow-checks = true
+strip = true
+
+[dependencies]
+axum = "0.8.9"
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread"] }
+tower = { version = "0.5.3", features = ["util"] }
