@@ -1,21 +1,21 @@
+use agora::router;
 use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
-use missive::router;
+use sqlx::PgPool;
 use tower::ServiceExt;
 
 #[tokio::test]
 async fn health_check() {
-    let response = router()
+    let pool = PgPool::connect_lazy("postgres://unused").expect("failed to create pool");
+    let response = router(pool)
         .oneshot(
-            Request::builder()
-                .uri("/health")
-                .method("GET")
+            Request::get("/health")
                 .body(Body::empty())
                 .expect("failed to build request"),
         )
         .await
         .expect("failed to call router");
-    assert_eq!(response.status(), StatusCode::OK)
+    assert_eq!(response.status(), StatusCode::OK);
 }

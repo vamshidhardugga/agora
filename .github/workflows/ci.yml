@@ -1,0 +1,76 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "**/*.rs"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".cargo/**"
+      - ".sqlx/**"
+      - ".github/workflows/**"
+      - "migrations/**"
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: rustfmt
+      - run: cargo fmt --check
+
+  ci:
+    name: Lint and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://agora:agora@localhost:5432/agora
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: agora
+          POSTGRES_PASSWORD: agora
+          POSTGRES_DB: agora
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U agora"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy
+        run: cargo clippy --all-features --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --all-features --locked
+      - name: Install sqlx-cli
+        run: cargo install sqlx-cli --version 0.9.1 --locked --no-default-features --features rustls,postgres
+      - name: Check the saved query data
+        run: |
+          sqlx migrate run
+          cargo sqlx prepare --check

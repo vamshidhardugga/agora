@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH expired AS (DELETE FROM sessions WHERE expires_on <= NOW())\n             INSERT INTO sessions (token_hash, account_id) VALUES (sha256($1), $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b6feeb49113c0ec6f0e56413fb3351112087da48d6b425d839cae3d723d1de88"
+}

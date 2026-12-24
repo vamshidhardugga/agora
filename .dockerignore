@@ -1,0 +1,25 @@
+# Build Output
+target
+
+# Environment Variables
+**/.env*
+
+# Keys and Certificates
+**/*.key
+**/*.pem
+
+# OS Files
+**/.DS_Store
+**/Thumbs.db
+
+# Not Needed in the Image
+.cargo
+.dockerignore
+.git
+.github
+.gitignore
+*.md
+docker-compose.yml
+Dockerfile
+rustfmt.toml
+tests

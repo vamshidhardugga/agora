@@ -1,0 +1,41 @@
+services:
+  database:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?must be set}
+      POSTGRES_DB: ${POSTGRES_DB:?must be set}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?must be set}:5432"
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  server:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:?must be set}
+      PORT: 8080
+      POSTGRES_USER: ${POSTGRES_USER:?must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?must be set}
+      POSTGRES_DB: ${POSTGRES_DB:?must be set}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:?must be set}:8080"
+
+volumes:
+  data:
